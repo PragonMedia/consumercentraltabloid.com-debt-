@@ -294,7 +294,7 @@ function setupQualifyButtons() {
               if (ourTopChoice) {
                 ourTopChoice.style.display = "none";
               }
-              
+
               // Hide the card under "Our Top Choice"
               const replacingDiv = document.getElementById("replacingDiv");
               if (replacingDiv) {
@@ -346,7 +346,7 @@ function setupQualifyButtons() {
             if (ourTopChoice) {
               ourTopChoice.style.display = "none";
             }
-            
+
             // Hide the card under "Our Top Choice"
             const replacingDiv = document.getElementById("replacingDiv");
             if (replacingDiv) {
@@ -394,31 +394,31 @@ function setupTopChoiceButton() {
           // Scroll to top of page
           window.scrollTo({ top: 0, behavior: "smooth" });
 
-           // After scroll, hide cardContainer and show multiFormQuiz
-           setTimeout(function () {
-             const cardContainer = document.querySelector(".cardContainer");
-             if (cardContainer) {
-               cardContainer.style.display = "none";
-             }
+          // After scroll, hide cardContainer and show multiFormQuiz
+          setTimeout(function () {
+            const cardContainer = document.querySelector(".cardContainer");
+            if (cardContainer) {
+              cardContainer.style.display = "none";
+            }
 
-             // Hide "Our Top Choice" section
-             const ourTopChoice = document.getElementById("our-top-choice");
-             if (ourTopChoice) {
-               ourTopChoice.style.display = "none";
-             }
-             
-             // Hide the card under "Our Top Choice"
-             const replacingDiv = document.getElementById("replacingDiv");
-             if (replacingDiv) {
-               replacingDiv.style.display = "none";
-             }
+            // Hide "Our Top Choice" section
+            const ourTopChoice = document.getElementById("our-top-choice");
+            if (ourTopChoice) {
+              ourTopChoice.style.display = "none";
+            }
 
-             const multiFormQuizEl = document.querySelector(".multiFormQuiz");
-             if (multiFormQuizEl) {
-               multiFormQuizEl.classList.remove("hidden");
-               multiFormQuizEl.style.display = "block";
-             }
-           }, 300); // Small delay to allow scroll to start
+            // Hide the card under "Our Top Choice"
+            const replacingDiv = document.getElementById("replacingDiv");
+            if (replacingDiv) {
+              replacingDiv.style.display = "none";
+            }
+
+            const multiFormQuizEl = document.querySelector(".multiFormQuiz");
+            if (multiFormQuizEl) {
+              multiFormQuizEl.classList.remove("hidden");
+              multiFormQuizEl.style.display = "block";
+            }
+          }, 300); // Small delay to allow scroll to start
 
           return false;
         },

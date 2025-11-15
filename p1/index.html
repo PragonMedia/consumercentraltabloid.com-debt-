@@ -1,0 +1,453 @@
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Past Due Bills</title>
+    <meta name="description" content="Check to see if you qualify" />
+    <link rel="stylesheet" href="../styles.css" />
+
+    <script>
+      (async () => {
+        // helpers
+        function pushParams(params) {
+          const u = new URL(location.href);
+          for (const [k, v] of Object.entries(params)) {
+            if (v != null && v !== "") u.searchParams.set(k, v);
+          }
+          history.replaceState({}, "", u.toString());
+        }
+
+        // fire clickid request
+        const clickReq = fetch("./clickid.php", {
+          method: "POST",
+          credentials: "include",
+        })
+          .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+          .catch(() => null);
+
+        // fire gtg analysis request
+        const gtgReq = fetch("./gtg.php", {
+          method: "GET",
+          credentials: "include",
+        })
+          .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+          .catch(() => null);
+
+        const [clickRes, gtgRes] = await Promise.all([clickReq, gtgReq]);
+
+        const updates = {};
+
+        // clickid
+        console.log("ClickID Response:", clickRes);
+        if (clickRes && clickRes.ok && clickRes.clickid) {
+          localStorage.setItem("rt_clickid", clickRes.clickid);
+          updates.clickid = clickRes.clickid;
+          console.log("ClickID added to URL:", clickRes.clickid);
+        } else {
+          console.log("ClickID failed, using fallback");
+          // fallbacks: keep URL/localStorage consistent
+          const u = new URL(location.href);
+          const fromUrl = u.searchParams.get("clickid");
+          const fromLS = localStorage.getItem("rt_clickid");
+          if (fromUrl && !fromLS) localStorage.setItem("rt_clickid", fromUrl);
+          if (!fromUrl && fromLS) updates.clickid = fromLS;
+        }
+
+        // gtg analysis
+        if (gtgRes && gtgRes.success) {
+          // Store gtg value - if null, store string "null" for proper comparison
+          localStorage.setItem(
+            "gtg",
+            gtgRes.gtg === null ? "null" : gtgRes.gtg
+          );
+          localStorage.setItem(
+            "gtgTraffic",
+            gtgRes.gtgTraffic ? "true" : "false"
+          );
+        } else {
+          // Fallback if gtg.php fails - assume invalid traffic
+          localStorage.setItem("gtg", "1");
+          localStorage.setItem("gtgTraffic", "false");
+        }
+
+        // apply all URL changes once
+        if (Object.keys(updates).length) pushParams(updates);
+      })();
+    </script>
+
+    <script src="../js/track.js" defer></script>
+
+    <script>
+      (function () {
+        function setCompanyName() {
+          const hostname = window.location.hostname;
+          let domainName = hostname.replace(/^www\./, "").toUpperCase();
+
+          // Update desktop company name
+          const companyNameElement = document.getElementById("company-name");
+          if (companyNameElement) {
+            companyNameElement.textContent = domainName;
+          }
+
+          // Update footer company name
+          const footerCompanyNameElement =
+            document.getElementById("footer-company");
+          if (footerCompanyNameElement) {
+            footerCompanyNameElement.textContent = domainName;
+          }
+          const footerDescription =
+            document.getElementById("footer-description");
+          if (footerDescription) {
+            footerDescription.textContent = domainName;
+          }
+
+          const dynamicCompanyName =
+            document.getElementById("dynamicCompanyName");
+          if (dynamicCompanyName) {
+            dynamicCompanyName.textContent = domainName;
+          }
+
+          // Update footer mobile company name
+          const footerCompanyNameMobileElement = document.getElementById(
+            "footer-company-name-mobile"
+          );
+          if (footerCompanyNameMobileElement) {
+            footerCompanyNameMobileElement.textContent = domainName;
+          }
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", setCompanyName);
+        } else {
+          setCompanyName();
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="loading-state" style="display: none">
+      <img
+        class="loading-icon"
+        alt="Loading..."
+        height="80px"
+        width="80px"
+        src="../assets/logo.png"
+        style="display: none"
+      />
+      <span class="text-loader" style="display: none">Loading</span>
+      <div id="default-loader">
+        <div id="default-spinner-back"></div>
+        <div id="default-spinner"></div>
+      </div>
+    </div>
+    <div class="bg-white">
+      <div class="relative page-wrapper bg-[#F3F1EB]">
+        <header class="absolute w-full z-20 top-0 start-0">
+          <nav class="max-w-7xl mx-auto px-4">
+            <div
+              class="flex flex-wrap items-center justify-center px-4 py-5 md:px-7 md:py-6 bg-white rounded-br-2xl rounded-bl-2xl shadow-lg lg:shadow-none"
+              data-spacing-unit="px"
+            >
+              <a class="flex items-center space-x-3 rtl:space-x-reverse"
+                ><img
+                  src="../assets/logo-nav.png"
+                  class="h-14"
+                  alt="Logo"
+                  data-spacing-unit="px"
+                  loading="lazy"
+                />
+                <span id="company-name" class="text-2xl font-bold"
+                  >Hello world</span
+                ></a
+              >
+            </div>
+          </nav>
+        </header>
+      </div>
+      <div
+        class="bg-[#F3F1EB] bg-center bg-cover bg-no-repeat md:pb-16 md:pt-52 md:pt-40 pt-32 relative"
+        data-spacing-unit="px"
+      >
+        <div class="max-w-7xl mx-auto px-4">
+          <div class="grid md:grid-cols-3 lg:grid-cols-2 relative z-10">
+            <div class="md:col-span-2 lg:col-span-1">
+              <div class="flex items-center flex-wrap gap-4"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-[#F3F1EB] py-10 lg:pb-20" data-spacing-unit="px">
+      <div
+        class="max-w-7xl mx-auto px-4 relative -mt-16 md:-mt-44"
+        data-spacing-unit="px"
+      >
+        <div
+          class="bg-white p-5 sm:p-8 lg:px-20 lg:py-14 rounded-2xl"
+          style="
+            border-left: undefined solid #ffffff !important;
+            border-right: undefined solid #ffffff !important;
+            border-top: undefined solid #ffffff !important;
+            border-bottom: undefined solid #ffffff !important;
+          "
+        >
+          <nav class="flex mb-4" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center gap-3">
+              <li class="inline-flex items-center"></li>
+              <li></li>
+            </ol>
+          </nav>
+          <div
+            class="flex flex-col md:flex-row debt-consolidation-rankings gap-10 items-start w-full"
+          >
+            <div class="flex flex-col w-full">
+              <div class="flex flex-col gap-5 mb-7">
+                <h1
+                  class="text-[#083f67] text-4xl md:text-4xl lg:text-5xl leading-tight font-bold mb-0 md:mb-5 text-center"
+                  style="color: #083f67"
+                  data-spacing-unit="px"
+                  data-validation-array="W10="
+                  data-static-data-string="W10="
+                  data-behind-static-data-string="W10="
+                >
+                  Get Rid Of Past Due Bills
+                </h1>
+              </div>
+              <div class="multiFormQuiz">
+                <!-- Progress Bar -->
+                <section class="container mx-auto" style="max-width: 800px">
+                  <div class="d-flex align-items-center gap-3 mb-2">
+                    <div id="progressLabel" class="fw-semibold">
+                      0% Complete
+                    </div>
+                    <meter
+                      id="flowMeter"
+                      min="0"
+                      max="100"
+                      value="0"
+                      class="hidden"
+                    ></meter>
+                  </div>
+                  <div class="progress">
+                    <div
+                      id="bar"
+                      class="progress-bar"
+                      role="progressbar"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                </section>
+
+                <!-- Multi-Step Form -->
+                <main class="container py-4">
+                  <!-- Step 1: Debt Question -->
+                  <section id="stage-age" class="ux-stage" role="region">
+                    <div class="form-container">
+                      <h2 class="question-title">
+                        How much total past due bills do you have?
+                      </h2>
+                      <div class="button-grid">
+                        <button
+                          class="btn btn-lg btn-primary-alt"
+                          data-goto="stage-medicare"
+                          data-form-step="2"
+                          data-form-value="under_10k"
+                        >
+                          Under $10,000
+                        </button>
+                        <button
+                          class="btn btn-lg btn-primary-alt"
+                          data-goto="stage-medicare"
+                          data-form-step="2"
+                          data-form-value="10k_15k"
+                        >
+                          $10,000 - $15,000
+                        </button>
+                        <button
+                          class="btn btn-lg btn-primary-alt"
+                          data-goto="stage-medicare"
+                          data-form-step="2"
+                          data-form-value="15k_20k"
+                        >
+                          $15,001 - $20,000
+                        </button>
+                        <button
+                          class="btn btn-lg btn-primary-alt"
+                          data-goto="stage-medicare"
+                          data-form-step="2"
+                          data-form-value="over_20k"
+                        >
+                          Over $20,000
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- Step 2: Program Enrollment -->
+                  <section id="stage-medicare" class="ux-stage" role="region">
+                    <div class="form-container">
+                      <h2 class="question-title">
+                        Are you currently enrolled in a debt relief program?
+                      </h2>
+                      <div class="button-grid">
+                        <button
+                          class="btn btn-lg btn-primary-alt btn-no"
+                          data-goto="stage-result"
+                          data-form-step="3"
+                          data-form-value="No"
+                        >
+                          NO
+                        </button>
+                        <button
+                          class="btn btn-lg btn-primary-alt btn-yes"
+                          data-goto="stage-result"
+                          data-form-step="3"
+                          data-form-value="Yes"
+                        >
+                          Yes
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- Step 3: Results -->
+                  <section id="stage-result" class="ux-stage" role="region">
+                    <!-- Qualified Result -->
+                    <div
+                      id="qualified-section"
+                      class="qualified-section"
+                      style="display: none"
+                    >
+                      <p
+                        class="mb-3"
+                        style="font-size: 1.25rem; font-weight: bold"
+                      >
+                        <span class="qualified-title"
+                          >Great News, You May Be Eligible!</span
+                        >
+                        Speak with a licensed debt relief agent to get enrolled!
+                      </p>
+
+                      <p class="text-center">
+                        <a
+                          id="phone-number"
+                          href="tel:+18664982822"
+                          onclick="fbq('track', 'Lead');"
+                          class="cta-dial"
+                        >
+                          <span
+                            id="phone-loader"
+                            class="phone-loader"
+                            style="display: none"
+                          >
+                            <span class="spinner"></span>
+                          </span>
+                          <span id="phone-text">+1 (866) 498-2822</span>
+                        </a>
+                      </p>
+                      <p class="countdown-text"></p>
+                      <p class="last-chance-text">
+                        Last chance to get your spot, Call Now!
+                      </p>
+                    </div>
+
+                    <!-- Disqualified Result -->
+                    <div
+                      id="disqualified-section"
+                      class="disqualified-section"
+                      style="display: none"
+                    >
+                      <h2 class="disqualified-title">
+                        Sorry, it seems like you don't qualify for this offer
+                      </h2>
+                    </div>
+                  </section>
+                </main>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="footer bg-[#083f67] py-10 lg:py-20 relative"
+      data-spacing-unit="px"
+    >
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="lg:flex gap-10">
+          <div class="text-center flex-1">
+            <a
+              class="flex items-center space-x-3 rtl:space-x-reverse justify-center pb-4"
+              ><img
+                src="../assets/logo-footer.png"
+                class="h-14"
+                alt="Logo"
+                data-spacing-unit="px"
+                loading="lazy"
+              />
+              <span
+                id="footer-company-name-mobile"
+                class="text-2xl font-bold text-white"
+                >Hello world</span
+              ></a
+            >
+            <p
+              class="text-sm sm:text-base leading-normal text-white mb-6 text-center"
+            >
+              <span id="footer-company" class="font-bold">BetterFinances</span>
+              aims to provide accurate, up-to-date information, but details may
+              differ from those offered by financial institutions or service
+              providers. All products and services are presented “as is” without
+              warranty. Please review each institution’s Terms and Conditions
+              before applying.
+              <span id="dynamicCompanyName">BetterFinances</span> is an
+              independent, advertiser-supported site and may receive
+              compensation from featured partners. Some offers may not be
+              available in all states.
+            </p>
+
+            <div>
+              <ul class="flex flex-wrap justify-center gap-6">
+                <li>
+                  <a
+                    href="../terms.php"
+                    class="text-sm sm:text-base text-white hover:scale-105 font-bold transition-all duration-300"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Terms of Use
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../privacy.php"
+                    class="text-sm sm:text-base text-white hover:scale-105 font-bold transition-all duration-300"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../contact.php"
+                    class="text-sm sm:text-base text-white hover:scale-105 font-bold transition-all duration-300"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Contact Us
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="../js/phone.js" defer></script>
+    <script src="./script.js" defer></script>
+  </body>
+</html>
